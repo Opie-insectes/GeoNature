@@ -27,6 +27,15 @@ export class ValidationSyntheseCarteComponent implements OnInit {
 
   onEachFeature(feature, layer) {
     this.mapListService.layerDict[feature.id] = layer;
+    // Temporary fix to unclickable points under polygons while #782 is open.
+    const isPoint = ['Point', 'MultiPoint'].includes(feature.geometry?.type);
+    layer.on('add', () => {
+      if (isPoint) {
+        layer.bringToFront?.();
+      } else {
+        layer.bringToBack?.();
+      }
+    });
     layer.on({
       click: () => {
         for (let obs in this.mapListService.layerDict) {
